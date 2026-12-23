@@ -4,7 +4,11 @@ function randomSpot(n) {
 }
 
 function renderShape() {
-  let timer;
+  // for mobile
+  let touchStartX = 0;
+  let touchStartY = 0;
+  const MIN_SWIPE = 24;
+
   let SCORE = 0;
   let LIVES = 5;
   const STEP_MS = 240;
@@ -207,6 +211,36 @@ function renderShape() {
   lastStepTime = 0;
   rafId = requestAnimationFrame(gameLoop);
   window.addEventListener("keydown", handleKeyDown);
+
+  // handle mobile touch
+  gameBoard.addEventListener(
+    "touchstart",
+    (e) => {
+      const touch = e.changedTouches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    },
+    { passive: true },
+  );
+
+  gameBoard.addEventListener(
+    "touchend",
+    (e) => {
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+
+      // Ignore tiny taps
+      if (Math.abs(dx) < MIN_SWIPE && Math.abs(dy) < MIN_SWIPE) return;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        changeDirection(dx > 0 ? DIRECTIONS.ArrowRight : DIRECTIONS.ArrowLeft);
+      } else {
+        changeDirection(dy > 0 ? DIRECTIONS.ArrowDown : DIRECTIONS.ArrowUp);
+      }
+    },
+    { passive: true },
+  );
   drawSnake();
 }
 window.addEventListener("DOMContentLoaded", renderShape);
