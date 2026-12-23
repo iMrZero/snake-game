@@ -63,6 +63,18 @@ body {
   align-content: start;
   line-height: 0;
 }
+/* prevent pull-refresh on mobile */
+.game__board {
+  touch-action: none;
+  user-select: none;
+}
+@media (max-width: 767px) {
+  .game__board {
+    width: 24rem;
+    height: 28rem;
+    padding: 1rem;
+  }
+}
 .game__head {
   display: flex;
   justify-content: space-between;
