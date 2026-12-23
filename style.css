@@ -1,0 +1,157 @@
+@import url("https://googleapis.com");
+
+/* 1. Use a more-intuitive box-sizing model */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. Remove default margin */
+*:not(dialog) {
+  margin: 0;
+  padding: 0;
+}
+
+/* 3. Enable keyword animations */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    interpolate-size: allow-keywords;
+  }
+}
+
+body {
+  /* 4. Increase line-height */
+  line-height: 1.5;
+  /* 5. Improve text rendering */
+  -webkit-font-smoothing: antialiased;
+  font-family: "Orbitron", sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+/* 7. Inherit fonts for form controls */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:root {
+  --bg-clr: hsl(0, 0%, 0%);
+}
+/* GAME STYLE */
+body {
+  background-color: var(--bg-clr);
+  display: grid;
+  place-content: center;
+  place-items: center;
+  min-height: 100dvh;
+}
+.game {
+  position: relative;
+}
+.game label {
+  color: #dfdfdf;
+}
+.game__board {
+  border: 1px solid green;
+  width: 30rem;
+  height: 36rem;
+  display: grid;
+  overflow: hidden;
+  position: relative;
+  align-content: start;
+  line-height: 0;
+}
+.game__head {
+  display: flex;
+  justify-content: space-between;
+  margin-block: 1rem;
+}
+.game__head .hearts,
+.game__head .buttons,
+.game__head .score {
+  display: flex;
+  align-items: center;
+}
+.game__head .score {
+  flex-direction: column-reverse;
+  color: #dfdfdf;
+}
+
+.game__head .buttons button {
+  width: 5rem;
+  height: 2rem;
+}
+.hearts .icon {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: middle;
+  fill: red;
+}
+.hearts .icon.lose {
+  fill: #dfdfdf;
+}
+.game__head .game__board,
+.game__board .snake {
+  line-height: 0;
+}
+.game__board .square {
+  border-right: 1px solid rgba(220, 20, 60, 0.521);
+  border-bottom: 1px solid rgba(220, 20, 60, 0.521);
+  display: block;
+}
+.game__board .spot {
+  background-color: red;
+}
+.game__board .square,
+.game__board .snake span {
+  transform-origin: top left;
+}
+.game__board .snake {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.game__board .snake span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: blueviolet;
+  display: block;
+}
+.game .game__over {
+  width: 20rem;
+  height: 16rem;
+  background: rgb(24, 24, 24);
+  border-radius: 0.8rem;
+  color: #dfdfdf;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+  place-items: center;
+
+  z-index: 1;
+  opacity: 0.01;
+
+  /* Transition opacity, transform, and delay display: none until the end */
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    display 0.3s allow-discrete;
+}
+.game .game__over.show {
+  opacity: 1;
+  display: grid;
+}
+.game .overlay.show {
+  content: "";
+  width: 100%;
+  height: 100%;
+  background: rgba(24, 24, 24, 0.534);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
