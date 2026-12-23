@@ -126,6 +126,9 @@ function renderShape() {
   function eatFruit() {
     const head = snakeCoor[0];
     const isSameCell = head.x === spotCoor.x && head.y === spotCoor.y;
+    const score = gameHead.querySelector("#score");
+
+    score.textContent = SCORE;
     if (isSameCell) {
       SCORE++;
       placeSpot();
@@ -157,9 +160,7 @@ function renderShape() {
   }
   function gameOver() {
     cancelAnimationFrame(rafId);
-    isGameOver = false;
-    lastStepTime = 0;
-    rafId = requestAnimationFrame(gameLoop);
+    isGameOver = true;
 
     const gameOverEl = game.querySelector(".game__over");
     const score = gameOverEl.querySelector(".score");
@@ -176,17 +177,22 @@ function renderShape() {
       { once: true },
     );
   }
-  function handleRestartGame(overlay, gameOver) {
-    isGameOver = false;
+  function handleRestartGame(overlay, gameOverEl) {
+    cancelAnimationFrame(rafId);
     const hearts = gameHead.querySelectorAll(".hearts .icon");
     hearts.forEach((heart) => heart.classList.remove("lose"));
     overlay.classList.remove("show");
-    gameOver.classList.remove("show");
+    gameOverEl.classList.remove("show");
+
     LIVES = 5;
     SCORE = 0;
+    isGameOver = false;
     resetSnake();
+    placeSpot();
     drawSnake();
-    timer = setInterval(tick, 240);
+
+    lastStepTime = 0;
+    rafId = requestAnimationFrame(gameLoop);
   }
   function handleKeyDown(e) {
     const chosen = DIRECTIONS[e.key];

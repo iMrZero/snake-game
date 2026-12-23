@@ -104,10 +104,10 @@ body {
 .game__board .spot {
   background-color: red;
 }
-.game__board .square,
+/* .game__board .square,
 .game__board .snake span {
   transform-origin: top left;
-}
+} */
 .game__board .snake {
   position: absolute;
   top: 0;
