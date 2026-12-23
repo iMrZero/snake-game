@@ -7,6 +7,7 @@ function renderShape() {
   let timer;
   let SCORE = 0;
   let LIVES = 5;
+  const STEP_MS = 240;
   const COLS = 20;
   const ROWS = 24;
   const DIRECTIONS = {
@@ -22,6 +23,11 @@ function renderShape() {
   ];
   let direction = DIRECTIONS.ArrowRight; // start moving right
   let nextDirection = direction;
+  let lastStepTime = 0;
+  let rafId = null;
+  let prevSnakeCoor = snakeCoor.map((seg) => ({ ...seg }));
+  let spotCoor = { x: 0, y: 0 };
+  let isGameOver = false;
 
   const game = document.querySelector(".game");
   const gameBoard = game.querySelector(".game__board");
@@ -40,22 +46,45 @@ function renderShape() {
   }
   // pick a random spot
   const squares = gameBoard.querySelectorAll(".square");
-  let randIndex = randomSpot(COLS * ROWS);
-  squares[randIndex].classList.add("spot");
+  placeSpot();
 
-  function drawSnake() {
-    snake.innerHTML = "";
-    for (const seg of snakeCoor) {
+  function gameLoop(timestamp) {
+    if (isGameOver) return;
+    if (!lastStepTime) lastStepTime = timestamp;
+    const elapsed = timestamp - lastStepTime;
+    console.log({ timestamp, elapsed });
+    if (elapsed >= STEP_MS) {
+      lastStepTime = timestamp - (elapsed % STEP_MS);
+      prevSnakeCoor = snakeCoor.map((seg) => ({ ...seg }));
+      tick();
+    }
+    const progress = Math.min((timestamp - lastStepTime) / STEP_MS, 1);
+    drawSnake(progress);
+    rafId = requestAnimationFrame(gameLoop);
+  }
+  function drawSnake(progress = 1) {
+    while (snake.children.length < snakeCoor.length) {
       const span = document.createElement("span");
       span.style.width = `${side}px`;
       span.style.height = `${side}px`;
-      span.style.transform = `translate(${seg.x * side}px, ${seg.y * side}px)`;
       snake.appendChild(span);
+    }
+    while (snake.children.length > snakeCoor.length) {
+      snake.lastElementChild.remove();
+    }
+
+    for (let i = 0; i < snakeCoor.length; i++) {
+      const curr = snakeCoor[i];
+      const prev = prevSnakeCoor[i] ?? prevSnakeCoor.at(-1) ?? curr;
+
+      const interpX = prev.x + (curr.x - prev.x) * progress;
+      const interpY = prev.y + (curr.y - prev.y) * progress;
+
+      snake.children[i].style.transform =
+        `translate(${interpX * side}px, ${interpY * side}px)`;
     }
   }
   function tick() {
-    console.log(LIVES);
-
     direction = nextDirection;
     const newHead = {
       x: snakeCoor[0].x + direction.x,
@@ -63,39 +92,45 @@ function renderShape() {
     };
 
     if (hitWall(newHead) || hitSelf(newHead)) {
+      loseHeart();
       if (LIVES === 0) {
-        clearInterval(timer);
+        cancelAnimationFrame(rafId);
         gameOver();
         return;
       }
-      loseHeart();
       resetSnake();
       drawSnake();
       return;
     }
     snakeCoor.unshift(newHead);
-    // snakeCoor.pop();
-
-    drawSnake();
     eatFruit();
   }
+  function placeSpot() {
+    const prevIndex = spotCoor.y * COLS + spotCoor.x;
+    squares[prevIndex].classList.remove("spot");
+
+    let candidate;
+    do {
+      candidate = {
+        x: Math.floor(Math.random() * COLS),
+        y: Math.floor(Math.random() * ROWS),
+      };
+    } while (
+      snakeCoor.some((seg) => seg.x === candidate.x && seg.y === candidate.y)
+    );
+
+    spotCoor = candidate;
+    const nextIndex = spotCoor.y * COLS + spotCoor.x;
+    squares[nextIndex].classList.add("spot");
+  }
   function eatFruit() {
-    const spot = gameBoard.querySelector(".spot");
-    if (!spot) return;
-    const scoreElement = gameHead.querySelector("#score");
-    const spotRect = spot.getBoundingClientRect();
-    const snakeRect = snake.firstElementChild.getBoundingClientRect();
-    const isSameCell =
-      Math.abs(spotRect.x - snakeRect.x) < 2 &&
-      Math.abs(spotRect.y - snakeRect.y) < 2;
+    const head = snakeCoor[0];
+    const isSameCell = head.x === spotCoor.x && head.y === spotCoor.y;
     if (isSameCell) {
-      spot.classList.remove("spot");
-      randIndex = randomSpot(COLS * ROWS);
-      squares[randIndex].classList.add("spot");
-      scoreElement.innerHTML = ++SCORE;
+      SCORE++;
+      placeSpot();
     } else {
       snakeCoor.pop();
-      drawSnake();
     }
   }
   function loseHeart() {
@@ -118,8 +153,14 @@ function renderShape() {
     ];
     direction = DIRECTIONS.ArrowRight; // start moving right
     nextDirection = direction;
+    prevSnakeCoor = snakeCoor.map((seg) => ({ ...seg }));
   }
   function gameOver() {
+    cancelAnimationFrame(rafId);
+    isGameOver = false;
+    lastStepTime = 0;
+    rafId = requestAnimationFrame(gameLoop);
+
     const gameOverEl = game.querySelector(".game__over");
     const score = gameOverEl.querySelector(".score");
     const overlay = game.querySelector(".overlay");
@@ -136,7 +177,7 @@ function renderShape() {
     );
   }
   function handleRestartGame(overlay, gameOver) {
-    clearInterval(timer);
+    isGameOver = false;
     const hearts = gameHead.querySelectorAll(".hearts .icon");
     hearts.forEach((heart) => heart.classList.remove("lose"));
     overlay.classList.remove("show");
@@ -157,7 +198,8 @@ function renderShape() {
     }
   }
 
-  timer = setInterval(tick, 240);
+  lastStepTime = 0;
+  rafId = requestAnimationFrame(gameLoop);
   window.addEventListener("keydown", handleKeyDown);
   drawSnake();
 }
