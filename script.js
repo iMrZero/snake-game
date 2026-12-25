@@ -198,16 +198,16 @@ function renderShape() {
     lastStepTime = 0;
     rafId = requestAnimationFrame(gameLoop);
   }
-  function handleKeyDown(e) {
-    const chosen = DIRECTIONS[e.key];
+  function changeDirection(chosen) {
     if (!chosen) return;
-
     const isOpposite = chosen.x === -direction.x && chosen.y === -direction.y;
     if (!isOpposite) {
       nextDirection = chosen;
     }
   }
-
+  function handleKeyDown(e) {
+    changeDirection(DIRECTIONS[e.key]);
+  }
   lastStepTime = 0;
   rafId = requestAnimationFrame(gameLoop);
   window.addEventListener("keydown", handleKeyDown);
