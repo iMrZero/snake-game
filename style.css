@@ -109,8 +109,8 @@ body {
   line-height: 0;
 }
 .game__board .square {
-  border-right: 1px solid rgba(220, 20, 60, 0.521);
-  border-bottom: 1px solid rgba(220, 20, 60, 0.521);
+  /* border-right: 1px solid rgba(220, 20, 60, 0.521); */
+  /* border-bottom: 1px solid rgba(220, 20, 60, 0.521); */
   display: block;
 }
 .game__board .spot {
