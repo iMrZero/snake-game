@@ -88,13 +88,6 @@ body {
   touch-action: none;
   user-select: none;
 }
-@media (max-width: 767px) {
-  .game__board {
-    width: 24rem;
-    height: 28rem;
-    padding: 1rem;
-  }
-}
 .game__head {
   display: flex;
   justify-content: space-between;
